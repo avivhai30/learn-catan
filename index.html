@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לומדים קטאן מאפס</title>
+<meta name="description" content="מדריך אינטרקטיבי קצר ופשוט למי שמעולם לא שיחק קטאן.">
+<meta property="og:title" content="לומדים קטאן מאפס">
+<meta property="og:description" content="צעד אחרי צעד, לחיצה אחת בכל פעם.">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0f7f98,#06303c);--foam:light-dark(#8fd3df,#1b6577);--panel:light-dark(#fff,#0f242c);--ink:light-dark(#11292f,#e9f3f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:20px/1.45 Assistant,Arial,sans-serif;overflow-x:clip}
+main{max-width:560px;min-height:100%;margin:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;gap:12px;color:#fff;font-size:17px;min-height:44px}
+.bar{flex:1;height:10px;border-radius:5px;background:#ffffff40;overflow:hidden}.bar i{display:block;height:100%;background:#ffd84d;transition:width .25s}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+svg [tabindex]{outline:none}button:focus-visible{outline:4px solid #ffd84d;outline-offset:3px}
+#back{background:none;border:0;color:#fff;padding:0 4px;text-decoration:underline}#back:disabled{visibility:hidden}
+#say{background:var(--panel);border-radius:18px;padding:16px 18px;min-height:128px}
+h1{font:400 27px/1.15 "Secular One",Arial,sans-serif;margin:0 0 6px;text-wrap:balance}#say p{margin:0}
+#brd{flex:1;display:flex;align-items:center;justify-content:center}#brd svg{width:100%;max-height:clamp(230px,calc(100vh - 430px),460px);touch-action:manipulation}
+#hand[hidden]{display:none!important}#hand{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;min-height:78px}
+.card{width:58px;height:78px;border-radius:9px;padding:6px 2px;text-align:center;color:#10231a;font-size:15px;font-weight:700;line-height:1.2;border:2px solid #fff}
+.card svg{width:34px;height:34px;display:block;margin:0 auto 3px}
+.w{background:#79c18d}.b{background:#ee9a83}.s{background:#c3e48f}.g{background:#f7d560}.o{background:#b9c3cd}
+#go{width:100%;min-height:60px;border-radius:14px;border:0;background:#d81e55;color:#fff;font-size:22px}
+#go:disabled{background:#ffffff26;color:#fff;cursor:default;font-size:19px}
+.dice{direction:ltr;display:flex;gap:8px;justify-content:center}
+.hit{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:u 1s infinite alternate}@keyframes u{from{opacity:.35}}.new{animation:n .4s}@keyframes n{from{transform:translateY(-30px);opacity:0}}}
+</style></head><body><main>
+<div class="top"><button id="back">חזרה</button><div class="bar" aria-hidden="true"><i id="pr"></i></div><span id="pts"></span></div>
+<section id="say" aria-live="polite"></section><section id="brd"></section><div id="hand" aria-label="הקלפים שלכם"></div><button id="go"></button>
+</main><noscript><p style="color:#fff;padding:16px">כדי להשתמש במדריך צריך לפתוח אותו בדפדפן, למשל Chrome או Safari.</p></noscript><script>{
+const $=i=>document.getElementById(i),UX=51.96,UY=30,OFF=[[0,-2],[1,-1],[1,1],[0,2],[-1,1],[-1,-1]];
+const N={w:'עץ',b:'לבנים',s:'כבשים',g:'חיטה',o:'ברזל',d:'מדבר'},COL={w:'#2f8450',b:'#cd6147',s:'#98cc55',g:'#f0bf2c',o:'#7f8b98',d:'#e8d19b'};
+const ICO={w:'<path d="M12 2 5 11h3l-5 7h18l-5-7h3z" fill="#1c5c36"/><path d="M10.5 18h3v4h-3z" fill="#5b3a22"/>',
+b:'<path d="M2 13h9v7H2zM13 13h9v7h-9zM7 5h10v7H7z" fill="#9c3520"/><path d="M2 13h9v2H2zM13 13h9v2h-9zM7 5h10v2H7z" fill="#d9694f"/>',
+s:'<path d="M8 17h2v5H8zM15 17h2v5h-2z" fill="#2c3333"/><path d="M7 18a4 4 0 0 1-1-7 4 4 0 0 1 6-4 4 4 0 0 1 7 2 4 4 0 0 1 0 8z" fill="#fff" stroke="#6c7a70" stroke-width=".8"/><ellipse cx="5" cy="11" rx="3.2" ry="4" fill="#2c3333"/>',
+g:'<path d="M12 23V8" stroke="#8a5a00" stroke-width="2"/><g fill="#a86a00"><ellipse cx="12" cy="4.500" rx="2.200" ry="3.500"/><ellipse cx="8" cy="9" rx="2" ry="3.500" transform="rotate(-35 8 9)"/><ellipse cx="16" cy="9" rx="2" ry="3.500" transform="rotate(35 16 9)"/><ellipse cx="8" cy="15" rx="2" ry="3.500" transform="rotate(-35 8 15)"/><ellipse cx="16" cy="15" rx="2" ry="3.500" transform="rotate(35 16 15)"/></g>',
+o:'<path d="m2 20 3-9 7-7 7 5 3 11z" fill="#46525f"/><path d="m5 11 7-7 1 8-5 3zM13 12l6-3-2 7z" fill="#8d9cab"/>'};
+const ico=r=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[r]}</svg>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0h4v7h-4z" fill="#5b3a22"/><path d="m0-26 11 15H6l8 12h-28l8-12h-5z" fill="#1b5b36"/><path d="m0-26 11 15H6l8 12H0z" fill="#134527"/></g>`;
+const ART={w:tree(-22,-12,.9)+tree(22,-12,.9)+tree(0,-16,1.15),
+b:'<path d="M-40-8q14-26 30-8 16-26 46 8z" fill="#a8432d"/><path d="M-10-16q16-24 46 8H4z" fill="#8c3321"/><g fill="#f0a08b"><path d="M-26-15h11v6h-11zM-13-15h11v6h-11zM-20-22h11v6h-11z"/></g>',
+s:'<path d="M-42-6q20-20 42-8 22-14 42 8z" fill="#7db13e"/>'+[[-20,-20,1],[14,-26,1.150]].map(([x,y,s])=>`<g transform="translate(${x-12} ${y-12}) scale(${s})">${ICO.s}</g>`).join(''),
+g:[-30,-18,-6,6,18,30].map((x,i)=>`<g transform="translate(${x} ${i%2?-8:-5})"><path d="M0 0v-26" stroke="#a86a00" stroke-width="2.500"/><path d="M0-36q6 7 0 18-6-11 0-18zM0-22q9-6 9-12-9 3-9 12zM0-22q-9-6-9-12 9 3 9 12z" fill="#c98500"/></g>`).join(''),
+o:'<path d="m-42-4 22-32 13 16 14-24 32 40z" fill="#566371"/><path d="M7-44 39-4H13L3-20zM-20-36l13 16 3 16h-14z" fill="#424d59"/><path d="m7-44 9 11-6-1-4 4-6-1zM-20-36l7 9-6-1-6 2z" fill="#fff"/>',
+d:'<path d="M-42-4q20-24 42-10 22-12 42 10z" fill="#cfb273"/><path d="M-4-10v-26q4-5 8 0v26zM4-20h8v-8h5v13H4zM-4-16h-8v-9h-5v14h13z" fill="#4c8a53"/>'};
+const die=n=>{const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return`<svg viewBox="0 0 48 48" role="img" aria-label="${n}"><rect x="2" y="2" width="44" height="44" rx="9" fill="#fff" stroke="#10231a" stroke-width="2.500"/>${P.map(i=>`<circle cx="${12+i%3*12}" cy="${12+(i/3|0)*12}" r="4.500" fill="#10231a"/>`).join('')}</svg>`};
+
+// the full 19-hex board, shown near the end
+const big=(()=>{
+const ways=n=>n?6-Math.abs(7-n):0;
+const UX=51.96,UY=30,HX=[],V={},E={};
+const OFF=[[0,-2],[1,-1],[1,1],[0,2],[-1,1],[-1,-1]];
+for(let r=-2;r<=2;r++)for(let q=Math.max(-2,-r-2);q<=Math.min(2,2-r);q++){const h={i:HX.length,ux:2*q+r,uy:3*r};h.x=h.ux*UX;h.y=h.uy*UY;
+ h.v=OFF.map(([a,b])=>{const k=(h.ux+a)+'_'+(h.uy+b);(V[k]??={k,x:(h.ux+a)*UX,y:(h.uy+b)*UY,h:[],n:[],e:[]}).h.push(h.i);return k});HX.push(h)}
+for(const h of HX)h.v.forEach((a,i)=>{const b=h.v[(i+1)%6],k=[a,b].sort().join('/');if(!E[k]){E[k]={k,a,b,h:[]};V[a].n.push(b);V[b].n.push(a);V[a].e.push(k);V[b].e.push(k)}E[k].h.push(h.i)});
+const near=(a,b)=>HX[a].v.filter(k=>HX[b].v.includes(k)).length===2;
+const coast=Object.values(E).filter(e=>e.h.length===1).map(e=>({e,x:(V[e.a].x+V[e.b].x)/2,y:(V[e.a].y+V[e.b].y)/2})).sort((p,q)=>Math.atan2(p.y,p.x)-Math.atan2(q.y,q.x));
+let B;
+function mk(seed){let a=seed;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const sh=x=>{for(let i=x.length-1;i>0;i--){const j=rnd()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
+ const t=sh([...'wwwwggggssssbbbood'+'o']);let n;
+ do{const p=sh([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);n=t.map(x=>x==='d'?0:p.pop())}while(HX.some((h,i)=>HX.some((g,j)=>j>i&&near(i,j)&&ways(n[i])===5&&ways(n[j])===5)));
+ const kinds=sh(['w','b','s','g','o','*','*','*','*']);
+ const ports=[0,3,7,10,13,17,20,23,27].map((c,i)=>({...coast[c],k:kinds[i]}));
+ B={t,n,ports,riv:[]};
+}
+const hexp=(h,s)=>OFF.map(([a,b])=>`${(h.x+a*UX*s).toFixed(1)},${(h.y+b*UY*s).toFixed(1)}`).join(' ');
+const port=p=>{const h=HX[p.e.h[0]],l=Math.hypot(p.x-h.x,p.y-h.y),x=p.x+(p.x-h.x)/l*33,y=p.y+(p.y-h.y)/l*33,a=V[p.e.a],b=V[p.e.b];
+ return`<g><path d="M${a.x} ${a.y}L${x} ${y}L${b.x} ${b.y}" stroke="#7a5230" stroke-width="5" fill="none"/><circle cx="${x}" cy="${y}" r="21" fill="#fff" stroke="#7a5230" stroke-width="3"/>${p.k==='*'?`<text x="${x}" y="${y+6}" class="pt" font-size="17">3:1</text>`:`<g transform="translate(${x-9} ${y-17}) scale(.75)">${ICO[p.k]}</g><text x="${x}" y="${y+15}" font-size="14">2:1</text>`}</g>`};
+
+return(seed,show)=>{mk(seed);const pc=['#f0245f','#fff','#6a35b1'],use=[],rd=[],pip=k=>V[k].h.reduce((a,i)=>a+ways(B.n[i]),0);
+ for(const k of Object.keys(V).filter(k=>V[k].h.length===3).sort((a,b)=>pip(b)-pip(a)))if(use.length<6&&!use.includes(k)&&!V[k].n.some(n=>use.includes(n))){use.push(k);rd.push(V[k].e.find(e=>!rd.includes(e)))}
+ let o=HX.map(h=>`<polygon points="${hexp(h,1.32)}" fill="var(--foam)" opacity=".55"/>`).join('')+(show==='plain'?'':B.ports.map(port).join(''))+HX.map(h=>`<polygon points="${hexp(h,1.13)}" fill="#f3dfae"/>`).join('');
+ o+=HX.map((h,i)=>{const n=B.n[i],w=ways(n),c=w===5?'#c1121f':'#1d2b2f',dim=show==='ports'||show==='nums'&&w!==5;return`<polygon points="${hexp(h,.965)}" fill="${COL[B.t[i]]}"/><g transform="translate(${h.x} ${h.y})">${ART[B.t[i]]}${n&&show!=='plain'?`<circle cy="19" r="21" fill="#fffaf0"/><text y="23" font-size="25" fill="${c}">${n}</text>${Array.from({length:w},(_,j)=>`<circle cx="${(j-(w-1)/2)*6}" cy="31" r="2.300" fill="${c}"/>`).join('')}`:''}</g>${dim?`<polygon points="${hexp(h,.965)}" fill="#06303c" opacity=".5"/>`:''}`}).join('');
+ if(show==='set')o+=use.map((k,i)=>{const c=pc[[0,1,2,2,1,0][i]],a=V[E[rd[i]].a],b=V[E[rd[i]].b],z=(p,q)=>p+(q-p)*.2,l=`x1="${z(a.x,b.x)}" y1="${z(a.y,b.y)}" x2="${z(b.x,a.x)}" y2="${z(b.y,a.y)}" stroke-linecap="round"`;return`<line ${l} stroke="#10231a" stroke-width="15"/><line ${l} stroke="${c}" stroke-width="9"/><path transform="translate(${V[k].x} ${V[k].y}) scale(1.3)" d="M-12 12V-3L0-14 12-3v15z" fill="${c}" stroke="#10231a" stroke-width="3" stroke-linejoin="round"/>`}).join('');
+ return`<svg viewBox="-318 -290 636 580" font-family="'Secular One',Arial" text-anchor="middle" direction="ltr" fill="#1d2b2f" role="img" aria-label="הלוח המלא, 19 משושים">${o}</svg>`}})();
+// seven hexes: [ux, uy, terrain, number]
+const HX=[[-1,-3,'d',0],[1,-3,'w',10],[-2,0,'b',5],[0,0,'w',8],[2,0,'g',6],[-1,3,'s',9],[1,3,'o',4]].map(([ux,uy,t,n])=>({ux,uy,t,n,x:ux*UX,y:uy*UY}));
+const P=k=>{const[a,b]=k.split('_');return{x:a*UX,y:b*UY}};
+const H1='-1_1',MID='0_2',H2='1_1',H3='2_4',RV='2_-2',E1=H1+'/'+MID,E2=MID+'/'+H2;
+// Each step: h title, p text, tap target or btn label, fx on state, then r = what just happened
+const ST=[
+{h:'מה המטרה?',p:'להגיע ראשונים ל-10 נקודות. נקודות מקבלים בעיקר כשבונים בתים וערים על האי.',btn:'ואיך בונים?',plain:1},
+{h:'אוספים, משלמים, בונים',p:'האי נותן לכם חומרים, למשל עץ וחיטה. משלמים בהם כדי לבנות. ככל שבונים יותר, מקבלים יותר חומרים.',btn:'ואיך נראה תור?',plain:1},
+{h:'בכל תור עושים 3 דברים',p:'<b>1.</b> מטילים קוביות, וכולם מקבלים חומרים.<br><b>2.</b> מחליפים קלפים, אם רוצים.<br><b>3.</b> בונים, אם יש ממה.<br>ואז התור עובר לשחקן הבא.',btn:'בואו ננסה',plain:1},
+{h:'זה אי קטן לאימון',p:'נבנה עליו יחד, צעד אחרי צעד. בסוף תראו את הלוח האמיתי.',btn:'מתחילים'},
+{h:'כל משושה נותן חומר',p:'לחצו על המשושים המהבהבים וראו מה כל אחד נותן.',tour:[3,2,5,4,6]},
+{h:'שימו כאן בית',p:'בית יושב בפינה. הוא נוגע במשושים שסביבו.',tap:'v'+H1,fx:s=>{s.v.push(H1);s.hl=[2,3,5]},r:['יש לכם בית','הוא נוגע ב-3 משושים: עץ, לבנים וכבשים. מהם תקבלו חומרים.']},
+{h:'לכל משושה יש מספר',p:'מטילים שתי קוביות ומחברים. הסכום אומר איזה משושה נותן חומר עכשיו.',num:1,btn:'הטילו קוביות',fx:s=>{s.d=[5,3];s.hl=[3];s.hand.push('w')},r:['יצא 8. קיבלתם עץ','הבית שלכם נוגע במשושה 8, אז קיבלתם קלף עץ.']},
+{h:'עוד הטלה',p:'נראה מה יוצא הפעם.',btn:'הטילו קוביות',fx:s=>{s.d=[2,3];s.hl=[2];s.hand.push('b')},r:['יצא 5. קיבלתם לבנים','גם במשושה 5 הבית שלכם נוגע.']},
+{h:'ועוד אחת',p:'לא תמיד יש מזל.',btn:'הטילו קוביות',fx:s=>{s.d=[6,4];s.hl=[1]},r:['יצא 10. לא קיבלתם כלום','הבית שלכם לא נוגע במשושה 10.']},
+{h:'בונים דרך',p:'דרך עולה עץ ולבנים, ויש לכם בדיוק את שניהם. לחצו על הקו המהבהב.',tap:'e'+E1,fx:s=>{s.hand=[];s.e.push(E1)},r:['יש לכם דרך','שילמתם שני קלפים. בעזרת דרכים מגיעים למקומות חדשים.']},
+{h:'ממשיכים את הדרך',p:'עברו כמה תורות ושוב יש לכם עץ ולבנים. בנו עוד דרך.',pre:s=>s.hand=['w','b'],tap:'e'+E2,fx:s=>{s.hand=[];s.e.push(E2)},r:['הגעתם לפינה חדשה','בין שני בתים חייבות להיות לפחות 2 דרכים. עכשיו יש.']},
+{h:'בונים בית שני',p:'בית עולה 4 קלפים שונים: עץ, לבנים, כבשים וחיטה. אספתם אותם, אז בנו.',pre:s=>s.hand=['w','b','s','g'],tap:'v'+H2,fx:s=>{s.hand=[];s.v.push(H2);s.hl=[3,4,6]},r:['יש לכם 2 נקודות','כל בית שווה נקודה. עכשיו גם חיטה וברזל יכולים להגיע אליכם.']},
+{h:'הופכים בית לעיר',p:'עיר עולה 3 ברזל ו-2 חיטה. לחצו על הבית הראשון.',pre:s=>s.hand=['o','o','o','g','g'],tap:'v'+H1,fx:s=>{s.hand=[];s.c.push(H1)},r:['יש לכם עיר','עיר שווה 2 נקודות, ונותנת 2 קלפים במקום אחד.']},
+{h:'חסר לכם משהו? מחליפים',p:'יש לכם 4 כבשים ואתם צריכים חיטה. הבנק מחליף 4 קלפים זהים בקלף אחד.',pre:s=>s.hand=['s','s','s','s'],btn:'החליפו',fx:s=>s.hand=['g'],r:['קיבלתם חיטה','אפשר גם להחליף עם חברים, וזה בדרך כלל זול יותר. פשוט מציעים.']},
+{h:'מה זה נמל?',p:'העיגול הלבן ליד החוף הוא נמל. מי שיש לו בית שנוגע בנמל מחליף קלפים בזול.',pre:s=>{s.port=1;s.hand=[]},btn:'רוצה כזה'},
+{h:'בונים בית ליד הנמל',p:'עברו כמה תורות והדרך שלכם הגיעה לחוף. לחצו על הפינה המהבהבת.',pre:s=>{s.e.push(H2+'/2_2','2_2/'+H3);s.hand=['w','b','s','g']},tap:'v'+H3,fx:s=>{s.hand=[];s.v.push(H3)},r:['הנמל שלכם','כתוב עליו 3:1. נותנים 3 קלפים זהים ומקבלים אחד, במקום 4.']},
+{h:'משתמשים בנמל',p:'יש לכם 3 כבשים ואתם רוצים ברזל.',pre:s=>s.hand=['s','s','s'],btn:'החליפו',fx:s=>s.hand=['o'],r:['קיבלתם ברזל','יש גם נמלים של 2:1. על כל אחד מצויר חומר אחד: נותנים 2 ממנו ומקבלים קלף אחד שתבחרו.']},
+{h:'זהירות, שודד',p:'הבית הסגול שייך ליריב. כשיוצא 7, מזיזים את השודד. הטילו.',rv:1,btn:'הטילו קוביות',fx:s=>s.d=[4,3],r:['יצא 7','אף אחד לא מקבל חומרים. מי שיש לו יותר מ-7 קלפים מחזיר חצי מהם.']},
+{h:'שימו את השודד אצל היריב',p:'משושה עם שודד לא נותן כלום. לחצו על המשושה המהבהב.',tap:'h1',fx:s=>{s.rob=1;s.hand.push('w')},r:['חסמתם אותו','וגם גנבתם ממנו קלף אחד. השודד נשאר שם עד שמזיזים אותו שוב.']},
+{h:'יש גם קלפי הפתעה',p:'קלף הפתעה עולה כבשה, חיטה וברזל. שומרים אותו ומשחקים בתור אחר.',pre:s=>s.hand=['s','g','o'],btn:'קנו קלף',fx:s=>s.hand=['k'],r:['קיבלתם אביר','אביר מזיז את השודד. קלפים אחרים נותנים נקודה, דרכים או חומרים.']},
+{h:'שני בונוסים',p:'הראשון עם 5 דרכים ברצף מקבל 2 נקודות. הראשון ששיחק 3 אבירים מקבל 2 נקודות. מי שעוקף אותו לוקח לו אותן.',pre:s=>s.hand=[],btn:'הבנתי'},
+{h:'הראשון ל-10 נקודות מנצח',p:'בית שווה 1, עיר שווה 2, ויש בונוסים. זה כל המשחק.',btn:'ואיך נראה תור?'},
+{h:'תזכורת: 3 דברים בכל תור',p:'<b>1.</b> מטילים קוביות.<br><b>2.</b> מחליפים קלפים, אם רוצים.<br><b>3.</b> בונים, אם יש ממה.<br>ואז התור עובר לבא אחריכם.',btn:'ללוח האמיתי'},
+{h:'זה הלוח האמיתי',p:'19 משושים במקום 7: 4 יערות, 4 שדות, 4 אחו, 3 הרי חימר, 3 הרים ומדבר אחד. כל השאר בדיוק כמו שלמדתם.',big:20,show:'plain',btn:'הבא'},
+{h:'מסביב יש 9 נמלים',p:'4 נמלים של 3:1, שמתאימים לכל חומר. ועוד 5 נמלים של 2:1, אחד לכל סוג חומר.',big:20,show:'ports',btn:'הבא'},
+{h:'חפשו את 6 ו-8',p:'הם יוצאים הכי הרבה, ולכן הם אדומים. הנקודות מתחת למספר אומרות כמה הוא יוצא: יותר נקודות, יותר חומרים.',big:20,show:'nums',btn:'הבא'},
+{h:'הלוח משתנה בכל משחק',p:'לפני שמתחילים מערבבים את המשושים והמספרים. נסו.',big:20,show:'all',btn:'ערבבו',fx:s=>s.big=77,r:['לוח חדש','בכל לוח כדאי לבנות במקומות אחרים. השודד תמיד מתחיל במדבר.']},
+{h:'איך מתחילים משחק?',p:'כל אחד שם בית ודרך בחינם. אז עוד סיבוב, בסדר הפוך. מהבית השני מקבלים מיד קלף מכל משושה שהוא נוגע בו.',big:77,show:'set',btn:'הבנתי'},
+{h:'אתם יודעים לשחק',p:'טיפ למשחק הראשון: שימו את שני הבתים ליד מספרים שיוצאים הרבה, ועל כמה שיותר חומרים שונים.<br><small>מדריך לא רשמי, עם איורים וניסוחים מקוריים.</small>',btn:'שוב מההתחלה',big:77,show:'set',end:1}];
+const FIRST=ST.findIndex(x=>x.tour);
+let i=0,did=0,tour=0;
+function state(){const s={v:[],c:[],e:[],hand:[],rob:0,num:0,rv:0};
+ for(let j=0;j<=i;j++){const x=ST[j];s.hl=null;s.d=null;x.pre?.(s);if(x.num)s.num=1;if(x.rv)s.rv=1;if(j<i||did)x.fx?.(s)}return s}
+const pg=(h,k)=>OFF.map(([a,b])=>`${(h.x+a*UX*k).toFixed(1)},${(h.y+b*UY*k).toFixed(1)}`).join(' ');
+const hit=(id,l,x)=>`<g class="hit" id="${id}" tabindex="0" role="button" aria-label="${l}">${x}</g>`;
+const line=(k,c,w,m)=>{const[a,b]=k.split('/').map(P),z=(p,q)=>p+(q-p)*m;return`<line x1="${z(a.x,b.x)}" y1="${z(a.y,b.y)}" x2="${z(b.x,a.x)}" y2="${z(b.y,a.y)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+const house=(k,c,city)=>{const v=P(k);return`<g transform="translate(${v.x} ${v.y}) scale(1.25)"><path d="${city?'M-19 13V-5l9-9 9 9h20v18z':'M-12 12V-3L0-14 12-3v15z'}" fill="${c}" stroke="#10231a" stroke-width="3" stroke-linejoin="round"/></g>`};
+function draw(s){const x=ST[i],T=!did&&(x.tour?'h'+x.tour[tour]:x.tap),seen=x.tour?x.tour.slice(0,tour):null;
+ let o=HX.map(h=>`<polygon points="${pg(h,1.3)}" fill="var(--foam)" opacity=".55"/>`).join('')+HX.map(h=>`<polygon points="${pg(h,1.12)}" fill="#f3dfae"/>`).join('');
+ o+=HX.map((h,j)=>{const t='h'+j===T,name=i>FIRST||(seen&&(seen.includes(j)||h.t==='d'&&did)),red=h.n===6||h.n===8;
+  const g=`<polygon points="${pg(h,.965)}" fill="${COL[h.t]}"/><g transform="translate(${h.x} ${h.y})">${ART[h.t]}${s.num&&h.n?`<circle cy="19" r="18" fill="#fffaf0"/><text y="26" font-size="21" fill="${red?'#c1121f':'#1d2b2f'}">${h.n}</text>`:name&&!(s.rv&&s.rob===j)?`<text y="26" font-size="19" fill="#10231a" stroke="#fff" stroke-width="4" paint-order="stroke">${N[h.t]}</text>`:''}${s.rv&&s.rob===j?`<g transform="translate(${h.n?30:0} ${h.n?0:18})"><path d="M-12 20q0-22 7-25a9 9 0 1 1 10 0q7 3 7 25z" fill="#1a1f24" stroke="#fff" stroke-width="2.500"/><path d="M-6-13H6" stroke="#fff" stroke-width="3"/></g>`:''}</g>${s.hl?(s.hl.includes(j)?`<polygon points="${pg(h,.92)}" fill="none" stroke="#fff" stroke-width="6"/>`:`<polygon points="${pg(h,.965)}" fill="#06303c" opacity=".5"/>`):''}${t?`<polygon class="pulse" points="${pg(h,.9)}" fill="none" stroke="#ffd84d" stroke-width="9"/>`:''}`;
+  return t?hit(T,'המשושה המהבהב',g):g}).join('');
+ if(s.port)o=`<g class="${x.h==='מה זה נמל?'?'pulse':''}"><path d="M${P('2_2').x} ${P('2_2').y}L142 90L${P(H3).x} ${P(H3).y}" stroke="#7a5230" stroke-width="5" fill="none"/></g>`+o+`<circle cx="146" cy="90" r="21" fill="#fff" stroke="${x.h==='מה זה נמל?'?'#ffd84d':'#7a5230'}" stroke-width="${x.h==='מה זה נמל?'?6:3}"/><text x="146" y="96" font-size="17" fill="#1d2b2f" direction="ltr">3:1</text>`;
+ o+=s.e.map(k=>line(k,'#10231a',15,.2)+line(k,'#f0245f',9,.2)).join('');
+ if(T?.[0]==='e'){const k=T.slice(1);o+=hit(T,'מקום לדרך',line(k,'transparent',44,0)+`<g class="pulse">${line(k,'#10231a',18,.15)+line(k,'#ffd84d',12,.15)}</g>`)}
+ if(s.rv)o+=house(RV,'#6a35b1');
+ o+=s.v.map(k=>house(k,'#f0245f',s.c.includes(k))).join('');
+ if(T?.[0]==='v'){const k=T.slice(1),v=P(k);o+=hit(T,'הפינה המהבהבת',`<circle cx="${v.x}" cy="${v.y}" r="38" fill="transparent"/><circle class="pulse" cx="${v.x}" cy="${v.y}" r="${s.v.includes(k)?27:15}" fill="${s.v.includes(k)?'none':'#ffd84d'}" stroke="${s.v.includes(k)?'#ffd84d':'#10231a'}" stroke-width="${s.v.includes(k)?7:4}"/>`)}
+ return`<svg viewBox="-182 -172 364 344" font-family="'Secular One',Arial" text-anchor="middle" role="group" aria-label="האי">${o}</svg>`}
+const knight='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V9a7 7 0 0 1 14 0v13z" fill="#7f8b98"/><path d="M7 10h10v3H7z" fill="#10231a"/><path d="M12 13v9" stroke="#10231a" stroke-width="1.500"/><path d="M12 2q5-3 7 1-4-1-7 0z" fill="#d81e55"/></svg>';
+function render(focus){const x=ST[i],s=state(),k=s.hand.length;let h=x.h,p=x.p;
+ if(x.tour&&tour){const t=HX[x.tour[tour-1]].t;h='זה '+({w:'יער. הוא נותן עץ',b:'הר חימר. הוא נותן לבנים',s:'אחו. הוא נותן כבשים',g:'שדה. הוא נותן חיטה',o:'הר. הוא נותן ברזל'}[t]);p=did?'אלה כל 5 החומרים. המדבר לא נותן כלום.':'עכשיו הבא בתור.'}
+ else if(did){h=x.r[0];p=x.r[1]}
+ $('say').innerHTML=`<h1>${h}</h1><p>${p}</p>${s.d?`<div class="dice">${s.d.map(die).join('')}</div>`:''}`;
+ document.querySelectorAll('.dice svg').forEach(d=>d.setAttribute('width',44));
+ $('brd').innerHTML=x.big?big(did&&s.big||x.big,x.show):draw(s);
+ $('hand').hidden=!!(x.big||x.plain);$('hand').innerHTML=s.hand.map((c,j)=>`<div class="card ${c==='k'?'o':c} ${j===k-1?'new':''}">${c==='k'?knight+'אביר':ico(c)+N[c]}</div>`).join('');
+ const pt=x.big?0:s.v.length+s.c.length;$('pts').textContent=pt?`נקודות: ${pt} מתוך 10`:'';
+ $('pr').style.width=(i+(did?1:.5))/ST.length*100+'%';$('back').disabled=!i&&!did;
+ const w=!did&&!x.btn;$('go').disabled=w;$('go').textContent=did?'הבא':x.btn||'לחצו על מה שמהבהב';
+ if(focus)$('go').focus({preventScroll:true});
+ try{localStorage.setItem('learn-catan-2',JSON.stringify([i,did,tour,2]))}catch{}}
+const act=()=>{const x=ST[i];if(x.tour){tour++;did=tour===x.tour.length?1:0}else did=1;render(did);if(!did)document.querySelector('.hit')?.focus({preventScroll:true})};
+const fwd=()=>{i++;did=tour=0;render();(document.querySelector('.hit')||$('go')).focus({preventScroll:true})};
+$('go').onclick=()=>{const x=ST[i];if(x.end){i=did=tour=0;render()}else if(did||!x.r)fwd();else act()};
+$('back').onclick=()=>{if(did||tour)did=tour=0;else i--;render()};
+$('brd').onclick=e=>{if(e.target.closest('.hit'))act()};
+$('brd').onkeydown=e=>{if(e.target.closest('.hit')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act()}};
+const start=d=>{let o=d?.p;if(!o)try{o=JSON.parse(localStorage.getItem('learn-catan-2'))}catch{}if(o&&o.length===3){const a=o[0];o[0]=a+3+(a>10?3:0)+(a>16?5:0)}if(o&&ST[o[0]])[i,did,tour]=o;render()};
+start();
+}</script></body></html>
